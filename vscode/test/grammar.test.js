@@ -14,7 +14,11 @@
 //   4. every character of a raw string is plain string: no escapes, no
 //      interpolation;
 //   5. `step` is a keyword after a range (`0..10 step 2`) and a name
-//      elsewhere (`plant step = 2`).
+//      elsewhere (`plant step = 2`);
+//   6. tuples: the number after a dot (`pair.0`, `nested.0.1`) is an
+//      integer, never a float, and each name in `plant (q, r) = ...` and
+//      `root (LOW, HIGH) = ...` is declared like the name after `plant` or
+//      `root`.
 //
 // Tokens inside block comments are left out of 2, so a `plum` older than
 // block comments (it reads them as code) still checks the rest.
@@ -238,6 +242,27 @@ function hashes(text) {
     const stack = scopesOf(g, line)[0][col] || [];
     if (stack.some(isKeyword) !== keyword)
       problems.push(`'${line}': 'step' at ${col + 1} should ${keyword ? "" : "not "}be a keyword, got [${stack.join(" ")}]`);
+  }
+
+  // 6. Tuples: items by number, and declarations that take one apart.
+  const tuples = [
+    ["drop(nested.0.1)", 12, "constant.numeric.integer.plum"],
+    ["drop(nested.0.1)", 14, "constant.numeric.integer.plum"],
+    ["drop(pair?.1)", 11, "constant.numeric.integer.plum"],
+    ["for i in 0..10 {", 12, "constant.numeric.integer.plum"],
+    ["plant pi = 3.14", 11, "constant.numeric.float.plum"],
+    ["plant (q, r) = divmod(17, 5)", 7, "variable.other.declaration.plum"],
+    ["plant (q, r) = divmod(17, 5)", 10, "variable.other.declaration.plum"],
+    ["plant ((x, y), _) = p", 8, "variable.other.declaration.plum"],
+    ["plant ((x, y), _) = p", 15, "variable.other.declaration.plum"],
+    ["root (LOW, HIGH) = (1, 10)", 11, "variable.other.constant.plum"],
+    ["plant (w, h): (float, float) = (2, 3)", 15, "support.type.builtin.plum"],
+    ["plant (w, h): (float, float) = (2, 3)", 32, "constant.numeric.integer.plum"],
+  ];
+  for (const [line, col, scope] of tuples) {
+    const stack = scopesOf(g, line)[0][col] || [];
+    if (stack[stack.length - 1] !== scope)
+      problems.push(`'${line}': column ${col + 1} should be ${scope}, got [${stack.join(" ")}]`);
   }
 
   for (const p of problems) console.log(p);
