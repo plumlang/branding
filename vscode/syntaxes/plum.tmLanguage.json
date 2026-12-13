@@ -98,6 +98,44 @@
     "strings": {
       "patterns": [
         {
+          "comment": "r\"\"\"...\"\"\": raw, may span lines; no escapes or interpolation, ends at the first \"\"\".",
+          "name": "string.quoted.raw.triple.plum",
+          "begin": "(?<![A-Za-z0-9_])(r)(\"\"\")",
+          "end": "\"\"\"",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.plum"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.plum"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.definition.string.end.plum"
+            }
+          }
+        },
+        {
+          "comment": "r\"...\": raw, one line; a backslash is an ordinary character, so r\"C:\\dir\\\" ends at its last quote.",
+          "name": "string.quoted.raw.double.plum",
+          "begin": "(?<![A-Za-z0-9_])(r)(\")",
+          "end": "(\")|(?=$)",
+          "beginCaptures": {
+            "1": {
+              "name": "storage.type.string.plum"
+            },
+            "2": {
+              "name": "punctuation.definition.string.begin.plum"
+            }
+          },
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.definition.string.end.plum"
+            }
+          }
+        },
+        {
           "name": "string.quoted.triple.plum",
           "begin": "\"\"\"",
           "end": "\"\"\"",
@@ -183,16 +221,45 @@
       ]
     },
     "format-spec": {
-      "comment": "A ':' at the top of an interpolation starts a format: {price:.2}, {name:<10}.",
-      "match": "(:)([^{}\\\"]*)(?=\\})",
-      "captures": {
+      "comment": "A ':' at the top of an interpolation starts a format: {price:.2}, {name:<10}. A {...} in it is an expression giving the width or precision: {name:<{width}}, {ratio:>{w}.{p}f}.",
+      "name": "meta.format-spec.plum",
+      "begin": "(:)(?=[^{}\\\"]*[{}])",
+      "end": "(?=\\})",
+      "beginCaptures": {
         "1": {
           "name": "punctuation.separator.format.plum"
-        },
-        "2": {
-          "name": "constant.other.format-spec.plum"
         }
-      }
+      },
+      "patterns": [
+        {
+          "include": "#format-expression"
+        },
+        {
+          "name": "constant.other.format-spec.plum",
+          "match": "[^{}]+"
+        }
+      ]
+    },
+    "format-expression": {
+      "name": "meta.interpolation.format.plum",
+      "contentName": "meta.embedded.line.plum",
+      "begin": "\\{",
+      "end": "\\}",
+      "beginCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.begin.plum"
+        }
+      },
+      "endCaptures": {
+        "0": {
+          "name": "punctuation.section.interpolation.end.plum"
+        }
+      },
+      "patterns": [
+        {
+          "include": "#interpolation-code"
+        }
+      ]
     },
     "interpolation-code": {
       "patterns": [
