@@ -12,7 +12,9 @@
 //      character of nested `#[ ... ]#` block comments), and every `#` inside
 //      a string, raw strings r"..." and r"""...""" included, is not;
 //   4. every character of a raw string is plain string: no escapes, no
-//      interpolation.
+//      interpolation;
+//   5. `step` is a keyword after a range (`0..10 step 2`) and a name
+//      elsewhere (`plant step = 2`).
 //
 // Tokens inside block comments are left out of 2, so a `plum` older than
 // block comments (it reads them as code) still checks the rest.
@@ -219,6 +221,23 @@ function hashes(text) {
     if (!stack.some((s) => s.startsWith("string.quoted.raw.")) ||
         stack.some((s) => s.startsWith("meta.interpolation") || s.startsWith("constant.character.escape") || s.startsWith("invalid.")))
       problems.push(`sample.plum:${l + 1}:${c + 1}: should be plain text in a raw string, got [${stack.join(" ")}]`);
+  }
+
+  // 5. `step`: a keyword only right after a range.
+  const steps = [
+    ["for n in 99..=0 step -1 {", 16, true],
+    ["plant xs = list(0..n step k * 2)", 24, true],
+    ["for i in 0..10 step step {", 15, true],
+    ["for i in 0..10 step step {", 20, false],
+    ["plant step = 2", 6, false],
+    ["for step in steps {", 4, false],
+    ["drop(step, step + 1)", 5, false],
+    ["if step and done {", 3, false],
+  ];
+  for (const [line, col, keyword] of steps) {
+    const stack = scopesOf(g, line)[0][col] || [];
+    if (stack.some(isKeyword) !== keyword)
+      problems.push(`'${line}': 'step' at ${col + 1} should ${keyword ? "" : "not "}be a keyword, got [${stack.join(" ")}]`);
   }
 
   for (const p of problems) console.log(p);

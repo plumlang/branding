@@ -422,6 +422,11 @@
           "match": "\\b(for|while|break|continue)\\b"
         },
         {
+          "comment": "step is a keyword only after a range (0..10 step 2): after a value and a space, before a value; elsewhere it is a name",
+          "name": "keyword.control.loop.plum",
+          "match": "(?<=[\\w)\\]] )(?<!\\bfor )step\\b(?=\\s+(?!(?:and|or|in|is|as)\\b)(?:-\\s*)?[\\w(])"
+        },
+        {
           "name": "keyword.control.flow.plum",
           "match": "\\breturn\\b"
         },

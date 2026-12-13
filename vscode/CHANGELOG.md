@@ -9,6 +9,10 @@
   code, the format text around it as `constant.other.format-spec`.
 - One-line `match` arms separated by commas ([plumlang/plumlang#192](https://github.com/plumlang/plumlang/issues/192))
   need nothing new: the commas are punctuation, as before.
+- Ranges with a step, `99..=0 step -1` ([plumlang/plumlang#194](https://github.com/plumlang/plumlang/issues/194)):
+  `step` is `keyword.control.loop.plum` after a range and an ordinary name elsewhere (`plant step = 2`).
+- `throw` used as a value, `x ?? throw E()` ([plumlang/plumlang#190](https://github.com/plumlang/plumlang/issues/190)),
+  needs nothing new: `throw` is a keyword wherever it is.
 
 ## 1.0.2
 
