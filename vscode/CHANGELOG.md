@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- Raw strings `r"..."` and `r"""..."""` ([plumlang/plumlang#197](https://github.com/plumlang/plumlang/issues/197)):
+  no escapes and no interpolation, scoped `string.quoted.raw.*` with the `r` as `storage.type.string`.
+- A width or precision from an expression in a format, `{name:<{width}}`, `{ratio:>{w}.{p}f}`
+  ([plumlang/plumlang#193](https://github.com/plumlang/plumlang/issues/193)): the nested `{...}` is highlighted as
+  code, the format text around it as `constant.other.format-spec`.
+- One-line `match` arms separated by commas ([plumlang/plumlang#192](https://github.com/plumlang/plumlang/issues/192))
+  need nothing new: the commas are punctuation, as before.
+
 ## 1.0.2
 
 - Block comments `#[ ... ]#`, nested and over several lines, and `##` doc comments

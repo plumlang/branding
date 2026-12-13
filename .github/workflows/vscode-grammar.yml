@@ -36,6 +36,15 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - uses: plumlang/setup-plum@v1
+      # `plum tokens` must read the sample with the lexer it was written
+      # for: both come from plumlang's main branch (the latest release can
+      # lag behind the sample when new syntax lands).
+      - name: Build plum from plumlang main
+        uses: actions/checkout@v4
+        with:
+          repository: plumlang/plumlang
+          path: plumlang
+          persist-credentials: false
+      - run: make -C ../plumlang -j2 && echo "$GITHUB_WORKSPACE/plumlang" >> "$GITHUB_PATH"
       - run: npm ci --ignore-scripts
       - run: npm test
