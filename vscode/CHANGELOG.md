@@ -13,6 +13,10 @@
   `step` is `keyword.control.loop.plum` after a range and an ordinary name elsewhere (`plant step = 2`).
 - `throw` used as a value, `x ?? throw E()` ([plumlang/plumlang#190](https://github.com/plumlang/plumlang/issues/190)),
   needs nothing new: `throw` is a keyword wherever it is.
+- Tuples ([plumlang/plumlang#191](https://github.com/plumlang/plumlang/issues/191)): the number of an item,
+  `pair.0`, `nested.0.1`, is `constant.numeric.integer` (`.0.1` is never a float), and each name in
+  `plant (q, r) = ...` and `root (LOW, HIGH) = ...`, nested brackets and `_` included, is declared like the
+  name after `plant` or `root`. Tuple types and values, `(int, str)` and `(1, "a")`, need nothing new.
 
 ## 1.0.2
 

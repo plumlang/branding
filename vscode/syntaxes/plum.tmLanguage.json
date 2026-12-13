@@ -380,6 +380,52 @@
           }
         },
         {
+          "comment": "root (LOW, HIGH) = (1, 10): each name in the brackets is declared, nested brackets too",
+          "begin": "\\b(root)\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.declaration.constant.plum"
+            },
+            "2": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tuple-pattern-constant"
+            }
+          ]
+        },
+        {
+          "comment": "plant (q, r) = divmod(17, 5): each name in the brackets is declared, nested brackets too",
+          "begin": "\\b(plant)\\s*(\\()",
+          "end": "\\)",
+          "beginCaptures": {
+            "1": {
+              "name": "keyword.declaration.variable.plum"
+            },
+            "2": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tuple-pattern-variable"
+            }
+          ]
+        },
+        {
           "match": "\\b(seed)\\s+(\\.{1,2}/[^\\s#]*)",
           "captures": {
             "1": {
@@ -400,6 +446,74 @@
               "name": "entity.name.namespace.plum"
             }
           }
+        }
+      ]
+    },
+    "tuple-pattern-constant": {
+      "comment": "The names inside root (...) or plant (...); _ and nested brackets too",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tuple-pattern-constant"
+            }
+          ]
+        },
+        {
+          "name": "variable.other.constant.plum",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
+          "include": "#punctuation"
+        }
+      ]
+    },
+    "tuple-pattern-variable": {
+      "comment": "The names inside root (...) or plant (...); _ and nested brackets too",
+      "patterns": [
+        {
+          "include": "#comments"
+        },
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "beginCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "endCaptures": {
+            "0": {
+              "name": "punctuation.bracket.plum"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#tuple-pattern-variable"
+            }
+          ]
+        },
+        {
+          "name": "variable.other.declaration.plum",
+          "match": "\\b[A-Za-z_][A-Za-z0-9_]*\\b"
+        },
+        {
+          "include": "#punctuation"
         }
       ]
     },
@@ -498,6 +612,11 @@
     },
     "numbers": {
       "patterns": [
+        {
+          "comment": "pair.0, nested.0.1, pair?.1: a tuple item's number is plain digits after a dot (not a range's ..), never a float",
+          "name": "constant.numeric.integer.plum",
+          "match": "(?<=\\.)(?<!\\.\\.)[0-9]+"
+        },
         {
           "name": "constant.numeric.hex.plum",
           "match": "\\b0[xX][0-9A-Fa-f](?:_?[0-9A-Fa-f])*\\b"
